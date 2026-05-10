@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportClub - Mi Perfil</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --dark-blue: #0f172a;
+            --sidebar-blue: #1e293b;
+            --active-blue: #3b82f6;
+            --bg-light: #f1f5f9;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            margin: 0;
+        }
+
+        .main-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        #sidebar {
+            width: 280px;
+            background-color: var(--sidebar-blue);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .sidebar-header {
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .brand-name {
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .brand-name span { color: var(--active-blue); }
+
+        .nav-menu { flex-grow: 1; padding: 10px 0; }
+
+        .nav-link-custom {
+            display: flex;
+            align-items: center;
+            padding: 14px 25px;
+            color: #94a3b8;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .nav-link-custom:hover, .nav-link-custom.active {
+            color: white;
+            background: rgba(59, 130, 246, 0.1);
+            border-right: 4px solid var(--active-blue);
+        }
+
+        .nav-link-custom i { font-size: 1.2rem; margin-right: 15px; }
+
+        .content-area { flex-grow: 1; overflow-y: auto; }
+
+        .top-navbar {
+            background: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .profile-section { padding: 40px; max-width: 1100px; margin: auto; }
+
+        .card { border: none; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+
+        .avatar-circle {
+            width: 110px; height: 110px;
+            background: #f8fafc;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 5px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            color: var(--active-blue);
+        }
+
+        .badge-role {
+            background: var(--active-blue);
+            padding: 5px 15px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .form-control {
+            border-radius: 12px;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .logout-btn {
+            margin: 20px;
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+
+        .logout-btn:hover { background: #ef4444; color: white; }
+    </style>
+</head>
+<body>
+
+    <div id="alert-container" class="position-fixed top-0 end-0 p-3" style="z-index: 9999; pointer-events: none;"></div>
+
+    <div class="main-wrapper">
+        <aside id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-name">SportClub<span>Club</span></div>
+            </div>
+            
+            <nav class="nav-menu">
+                <a id="adminLink" href="admin.html" class="nav-link-custom d-none">
+                    <i class="bi bi-shield-lock"></i> Gestión Administrativa
+                </a>
+                <a href="perfil.html" class="nav-link-custom active">
+                    <i class="bi bi-person-circle"></i> Mi Perfil
+                </a>
+            </nav>
+            
+            <button onclick="logout()" class="logout-btn">
+                <i class="bi bi-box-arrow-left me-2"></i> Cerrar Sesión
+            </button>
+        </aside>
+
+        <div class="content-area">
+            <header class="top-navbar">
+                <div class="text-muted fw-medium">Dashboard / Perfil</div>
+                <div class="d-flex align-items-center">
+                    <span id="resumenNombre" class="me-3 fw-bold">Cargando...</span>
+                    <i class="bi bi-person-circle fs-4 text-primary"></i>
+                </div>
+            </header>
+
+            <main class="profile-section">
+                <div id="msgExitoPerfil" class="alert alert-success shadow-sm border-0 py-3 px-4 mb-4" role="alert" style="display: none; border-radius: 15px; background-color: #d1e7dd; border: 1px solid #badbcc; color: #0f5132;">
+    <div class="d-flex align-items-center gap-3">
+        <i class="bi bi-check-circle-fill fs-4" style="color: #0f5132;"></i>
+        <div>
+            <strong class="d-block" id="msgTitulo" style="color: #0f5132; font-weight: 700;">¡Operación Exitosa!</strong>
+            <span id="msgTexto" class="small" style="color: #0f5132;">Tu perfil se ha actualizado correctamente.</span>
+        </div>
+    </div>
+</div>
+
+                <div class="text-end mb-4">
+                    <button id="btnEditarPerfil" class="btn btn-primary rounded-pill px-4">
+                        <i class="fas fa-pencil-alt me-1"></i> Editar Perfil
+                    </button>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="card p-4 text-center">
+                            <div class="avatar-circle">
+                                <i class="bi bi-person-fill" style="font-size: 3.5rem;"></i>
+                            </div>
+                            <h4 id="profileCardName" class="fw-bold">...</h4>
+                            <div class="mb-3">
+                                <span id="profileCardRole" class="badge-role text-white">Cliente</span>
+                            </div>
+                            <hr>
+                            <div class="text-start px-2">
+                                <small class="text-muted d-block">Correo</small>
+                                <p id="resumenEmail" class="fw-medium mb-2">...</p>
+                                <small class="text-muted d-block">Fecha de Nacimiento</small>
+                                <p id="resumenFechaNac" class="fw-medium mb-0">...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-8">
+                        <div class="card p-4 mb-4">
+                            <h5 class="fw-bold mb-4">Datos Personales</h5>
+                            <form id="formInfoPersonal">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Nombre Completo</label>
+                                        <input type="text" id="perfilNombre" class="form-control" placeholder="Nombre Completo" readonly>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Email</label>
+                                        <input type="email" id="perfilEmail" class="form-control" readonly>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Fecha de Nacimiento</label>
+                                        <input type="date" id="perfilFechaNac" class="form-control" readonly>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Deporte Favorito</label>
+                                        <input type="text" id="perfilDeporte" class="form-control" placeholder="Ej: Fútbol" readonly>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold">Biografía / Notas</label>
+                                        <textarea id="perfilMetadata" class="form-control" rows="3" placeholder="Intereses, habilidades..." readonly></textarea>
+                                    </div>
+                                </div>
+                                
+                                <div class="text-end mt-4 d-none">
+                                    <button type="button" class="btn btn-secondary rounded-pill px-4 me-2">Cancelar</button>
+                                    <button type="submit" class="btn btn-success rounded-pill px-4">Guardar Cambios</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="card p-4">
+                            <h5 class="fw-bold mb-4">Seguridad de Cuenta</h5>
+                            <form id="formPassword">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-bold">Contraseña Actual</label>
+                                        <div class="input-group">
+                                            <input type="password" id="passActual" class="form-control" placeholder="Actual">
+                                            <span class="input-group-text bg-white border-start-0"><i class="far fa-eye"></i></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-bold">Nueva Contraseña</label>
+                                        <div class="input-group">
+                                            <input type="password" id="passNueva" class="form-control" placeholder="Mínimo 8 caracteres">
+                                            <span class="input-group-text"><i class="far fa-eye"></i></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-bold">Confirmar Nueva</label>
+                                        <div class="input-group">
+                                            <input type="password" id="passConfirm" class="form-control" placeholder="Repite contraseña">
+                                            <span class="input-group-text"><i class="far fa-eye"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-end mt-4">
+                                    <button type="submit" class="btn btn-primary rounded-pill px-4">Actualizar Contraseña</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/perfil.js"></script>
+</body>
+</html>

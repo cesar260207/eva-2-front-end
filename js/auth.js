@@ -1,7 +1,11 @@
 (function() {
     const token = localStorage.getItem("token");
     const userData = localStorage.getItem("userData");
-    if (token && userData) {
+    
+    const currentPath = window.location.pathname;
+    const isLoginPage = currentPath.endsWith("index.html") || currentPath.endsWith("/") || currentPath.endsWith("registro.html");
+
+    if (token && userData && isLoginPage) {
         try {
             const user = JSON.parse(userData);
             const role = user.role || (user.user && user.user.role) || "user";

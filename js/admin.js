@@ -3,6 +3,7 @@ window.addEventListener('pageshow', function (event) {
         window.location.reload();
     }
 });
+
 class SessionGuard {
     static verify() {
         const token = localStorage.getItem("token");
@@ -189,8 +190,12 @@ class AdminController {
             });
             if (res.ok) { 
                 this.hideForm(); 
-                this.loadUsers(); 
                 AlertSystem.show(this.editingUserId ? "Usuario actualizado con éxito" : "Usuario creado con éxito", "success");
+                
+                // Espera 1.5 segundos para que el mensaje se lea antes de recargar
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
             } else {
                 AlertSystem.show("Error al guardar los cambios", "danger");
             }
@@ -201,14 +206,23 @@ class AdminController {
     }
 
     async deleteUser(id) {
+        // Alerta de confirmación nativa antes de borrar
+        if (!confirm("¿Estás seguro de que deseas eliminar este usuario?")) {
+            return;
+        }
+
         try {
             const res = await fetch(`${this.apiUrl}/${id}`, {
                 method: "DELETE",
                 headers: { "Authorization": `Bearer ${this.token}` }
             });
             if (res.ok) {
-                this.loadUsers();
                 AlertSystem.show("Usuario eliminado exitosamente", "success");
+                
+                // Espera 1.5 segundos para que el mensaje se lea antes de recargar
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
             } else {
                 AlertSystem.show("No se pudo eliminar el usuario", "danger");
             }

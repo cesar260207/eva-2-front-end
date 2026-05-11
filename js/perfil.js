@@ -1,3 +1,8 @@
+window.addEventListener('pageshow', function (event) {
+    if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+        window.location.reload();
+    }
+});
 class ProfileSecurityGuard {
     static validateSession() {
         const sessionToken = localStorage.getItem("token");

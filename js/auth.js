@@ -1,3 +1,17 @@
+(function() {
+    const token = localStorage.getItem("token");
+    const userData = localStorage.getItem("userData");
+    if (token && userData) {
+        try {
+            const user = JSON.parse(userData);
+            const role = user.role || (user.user && user.user.role) || "user";
+            const destination = String(role).toLowerCase() === "admin" ? "admin.html" : "perfil.html";
+            window.location.replace(destination);
+        } catch (e) {
+            localStorage.clear();
+        }
+    }
+})();
 class InterfaceValidator {
     static validateStringPresence(value, minLength = 1) {
         return typeof value === 'string' && value.trim().length >= minLength;

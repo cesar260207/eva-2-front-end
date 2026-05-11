@@ -4,6 +4,36 @@ window.addEventListener('pageshow', function (event) {
     }
 });
 
+class AlertSystem {
+    static show(message, type = "success") {
+        let alertContainer = document.getElementById("alert-container");
+        if (!alertContainer) {
+            alertContainer = document.createElement("div");
+            alertContainer.id = "alert-container";
+            alertContainer.style.position = "fixed";
+            alertContainer.style.top = "20px";
+            alertContainer.style.right = "20px";
+            alertContainer.style.zIndex = "1050";
+            document.body.appendChild(alertContainer);
+        }
+
+        const alertDiv = document.createElement("div");
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show shadow-lg`;
+        alertDiv.role = "alert";
+        alertDiv.innerHTML = `
+            <div>${message}</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        `;
+
+        alertContainer.appendChild(alertDiv);
+
+        setTimeout(() => {
+            alertDiv.classList.remove("show");
+            setTimeout(() => alertDiv.remove(), 150);
+        }, 3000);
+    }
+}
+
 class SessionGuard {
     static verify() {
         const token = localStorage.getItem("token");
@@ -190,9 +220,9 @@ class AdminController {
             });
             if (res.ok) { 
                 this.hideForm(); 
-                AlertSystem.show(this.editingUserId ? "Usuario actualizado con éxito" : "Usuario creado con éxito", "success");
                 
-                // Espera 1.5 segundos para que el mensaje se lea antes de recargar
+                AlertSystem.show(this.editingUserId ? "¡Usuario actualizado con éxito!" : "¡Usuario creado con éxito!", "success");
+                
                 setTimeout(() => {
                     window.location.reload();
                 }, 1500);
@@ -206,7 +236,6 @@ class AdminController {
     }
 
     async deleteUser(id) {
-        // Alerta de confirmación nativa antes de borrar
         if (!confirm("¿Estás seguro de que deseas eliminar este usuario?")) {
             return;
         }
@@ -217,9 +246,8 @@ class AdminController {
                 headers: { "Authorization": `Bearer ${this.token}` }
             });
             if (res.ok) {
-                AlertSystem.show("Usuario eliminado exitosamente", "success");
+                AlertSystem.show("¡Usuario eliminado exitosamente!", "success");
                 
-                // Espera 1.5 segundos para que el mensaje se lea antes de recargar
                 setTimeout(() => {
                     window.location.reload();
                 }, 1500);
